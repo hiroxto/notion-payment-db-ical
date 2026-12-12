@@ -3,9 +3,9 @@ import { Hono, type MiddlewareHandler } from "hono";
 import ical, { type ICalEventData, ICalEventTransparency } from "ical-generator";
 import { z } from "zod";
 
-const app = new Hono<{ Bindings: CloudflareBindings }>();
+const app = new Hono<{ Bindings: Env }>();
 
-const authMiddleware: MiddlewareHandler<{ Bindings: CloudflareBindings }> = async (c, next) => {
+const authMiddleware: MiddlewareHandler<{ Bindings: Env }> = async (c, next) => {
   const apiKey = c.req.query("sk");
   if (apiKey !== c.env.AUTH_KEY) {
     return c.text("Unauthorized", 401);
