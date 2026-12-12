@@ -13,7 +13,9 @@ npm install
 npm run dev
 ```
 
-## worker-configuration.d.ts の生成
+## 型定義の生成
+
+`cloudflare.config.ts` から Worker の型定義（`.cloudflare/types/index.d.ts`）を生成する。`npm run dev` と `npm run build` でも生成される。
 
 ```txt
 npm run cf-typegen
