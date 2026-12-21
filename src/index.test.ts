@@ -47,6 +47,20 @@ describe("GET /:data_source_id/ical", () => {
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 
+  // 認証キーの設定漏れで、だれでもカレンダーを取得できる状態にしない
+  test.each([
+    { case: "AUTH_KEYがなく、skもない", authKey: undefined, query: "" },
+    { case: "AUTH_KEYが空文字列で、skも空文字列", authKey: "", query: "?sk=" },
+  ])("AUTH_KEYが未設定のときは、skと一致しても認証を通さない（$case）", async ({ authKey, query }) => {
+    const fetchSpy = vi.spyOn(globalThis, "fetch");
+
+    const response = await app.request(`/${normalDataSourceId}/ical${query}`, {}, { ...env, AUTH_KEY: authKey });
+
+    expect(response.status).toBe(401);
+    expect(await response.text()).toBe("Unauthorized");
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
   test.each([
     { case: "401 unauthorized", dataSourceId: "eeeeeeee-0000-4000-8000-000000000401" },
     { case: "404 object_not_found", dataSourceId: "eeeeeeee-0000-4000-8000-000000000404" },

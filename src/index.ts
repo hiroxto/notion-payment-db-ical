@@ -7,7 +7,8 @@ const app = new Hono<{ Bindings: Env }>();
 
 const authMiddleware: MiddlewareHandler<{ Bindings: Env }> = async (c, next) => {
   const apiKey = c.req.query("sk");
-  if (apiKey !== c.env.AUTH_KEY) {
+  // skがないときとAUTH_KEYが未設定のときはどちらもundefinedで一致してしまうため、AUTH_KEYが空なら常に拒否する
+  if (!c.env.AUTH_KEY || apiKey !== c.env.AUTH_KEY) {
     return c.text("Unauthorized", 401);
   }
   await next();
