@@ -11,6 +11,10 @@ export const createCalendar = (pages: PaymentPage[]): ICalCalendar => {
 
   for (const page of pages) {
     const date = page.properties.Date.formula.date;
+    if (date === null) {
+      continue;
+    }
+
     const campaignName = page.properties["Campaign Name"].title.map(t => t.plain_text).join("");
     const descriptionText = page.properties.Description.rich_text.map(t => t.plain_text).join("");
 

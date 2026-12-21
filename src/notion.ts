@@ -30,10 +30,13 @@ const paymentDbScheme = z.object({
         }),
         Date: z.object({
           formula: z.object({
-            date: z.object({
-              start: z.string(),
-              end: z.string().nullable(),
-            }),
+            // 数式の元になる日付が空の行ではnullになる
+            date: z
+              .object({
+                start: z.string(),
+                end: z.string().nullable(),
+              })
+              .nullable(),
           }),
         }),
       }),
