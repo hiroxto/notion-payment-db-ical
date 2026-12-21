@@ -116,6 +116,173 @@
                     "default": false,
                     "crudKey": "id",
                     "callbacks": []
+                },
+                {
+                    "uuid": "bbf9a422-be48-4726-8646-50399f9c2f7b",
+                    "body": "{\n  \"object\": \"error\",\n  \"status\": 401,\n  \"code\": \"unauthorized\",\n  \"message\": \"API token is invalid.\",\n  \"request_id\": \"66666666-6666-4666-8666-666666666666\"\n}",
+                    "latency": 0,
+                    "statusCode": 401,
+                    "label": "Notionのエラー: 401 unauthorized",
+                    "headers": [],
+                    "bodyType": "INLINE",
+                    "filePath": "",
+                    "databucketID": "",
+                    "sendFileAsBody": false,
+                    "rules": [
+                        {
+                            "target": "params",
+                            "modifier": "data_source_id",
+                            "value": "eeeeeeee-0000-4000-8000-000000000401",
+                            "invert": false,
+                            "operator": "equals"
+                        }
+                    ],
+                    "rulesOperator": "OR",
+                    "disableTemplating": false,
+                    "fallbackTo404": false,
+                    "default": false,
+                    "crudKey": "id",
+                    "callbacks": []
+                },
+                {
+                    "uuid": "7940a495-2444-47f8-9689-3f21d0c471f7",
+                    "body": "{\n  \"object\": \"error\",\n  \"status\": 404,\n  \"code\": \"object_not_found\",\n  \"message\": \"Could not find data_source with ID: eeeeeeee-0000-4000-8000-000000000404. Make sure the relevant pages and databases are shared with your integration.\",\n  \"request_id\": \"66666666-6666-4666-8666-666666666666\"\n}",
+                    "latency": 0,
+                    "statusCode": 404,
+                    "label": "Notionのエラー: 404 object_not_found",
+                    "headers": [],
+                    "bodyType": "INLINE",
+                    "filePath": "",
+                    "databucketID": "",
+                    "sendFileAsBody": false,
+                    "rules": [
+                        {
+                            "target": "params",
+                            "modifier": "data_source_id",
+                            "value": "eeeeeeee-0000-4000-8000-000000000404",
+                            "invert": false,
+                            "operator": "equals"
+                        }
+                    ],
+                    "rulesOperator": "OR",
+                    "disableTemplating": false,
+                    "fallbackTo404": false,
+                    "default": false,
+                    "crudKey": "id",
+                    "callbacks": []
+                },
+                {
+                    "uuid": "fe6ab4e6-6bc1-4885-9dc9-d467b2e9e1e4",
+                    "body": "{\n  \"object\": \"error\",\n  \"status\": 429,\n  \"code\": \"rate_limited\",\n  \"message\": \"You have been rate limited. Please try again in a few minutes.\",\n  \"request_id\": \"66666666-6666-4666-8666-666666666666\"\n}",
+                    "latency": 0,
+                    "statusCode": 429,
+                    "label": "Notionのエラー: 429 rate_limited（Retry-After: 0で、SDKに待たずにリトライさせる）",
+                    "headers": [
+                        {
+                            "key": "Retry-After",
+                            "value": "0"
+                        }
+                    ],
+                    "bodyType": "INLINE",
+                    "filePath": "",
+                    "databucketID": "",
+                    "sendFileAsBody": false,
+                    "rules": [
+                        {
+                            "target": "params",
+                            "modifier": "data_source_id",
+                            "value": "eeeeeeee-0000-4000-8000-000000000429",
+                            "invert": false,
+                            "operator": "equals"
+                        }
+                    ],
+                    "rulesOperator": "OR",
+                    "disableTemplating": false,
+                    "fallbackTo404": false,
+                    "default": false,
+                    "crudKey": "id",
+                    "callbacks": []
+                },
+                {
+                    "uuid": "5c5ee00a-b610-4ae9-985f-28d2c8c011f2",
+                    "body": "{\n  \"object\": \"error\",\n  \"status\": 500,\n  \"code\": \"internal_server_error\",\n  \"message\": \"Unexpected error occurred.\",\n  \"request_id\": \"66666666-6666-4666-8666-666666666666\"\n}",
+                    "latency": 0,
+                    "statusCode": 500,
+                    "label": "Notionのエラー: 500 internal_server_error",
+                    "headers": [],
+                    "bodyType": "INLINE",
+                    "filePath": "",
+                    "databucketID": "",
+                    "sendFileAsBody": false,
+                    "rules": [
+                        {
+                            "target": "params",
+                            "modifier": "data_source_id",
+                            "value": "eeeeeeee-0000-4000-8000-000000000500",
+                            "invert": false,
+                            "operator": "equals"
+                        }
+                    ],
+                    "rulesOperator": "OR",
+                    "disableTemplating": false,
+                    "fallbackTo404": false,
+                    "default": false,
+                    "crudKey": "id",
+                    "callbacks": []
+                },
+                {
+                    "uuid": "198e2f25-0d13-4eb5-9d64-d0c89acd8758",
+                    "body": "{}",
+                    "latency": 0,
+                    "statusCode": 200,
+                    "label": "形式不一致: Campaign Nameプロパティがない",
+                    "headers": [],
+                    "bodyType": "FILE",
+                    "filePath": "responses/query-data-source-missing-campaign-name.json",
+                    "databucketID": "",
+                    "sendFileAsBody": false,
+                    "rules": [
+                        {
+                            "target": "params",
+                            "modifier": "data_source_id",
+                            "value": "ffffffff-0000-4000-8000-000000000001",
+                            "invert": false,
+                            "operator": "equals"
+                        }
+                    ],
+                    "rulesOperator": "OR",
+                    "disableTemplating": true,
+                    "fallbackTo404": false,
+                    "default": false,
+                    "crudKey": "id",
+                    "callbacks": []
+                },
+                {
+                    "uuid": "e71a720a-6f8b-4b31-8391-f835a2fa3ca3",
+                    "body": "{}",
+                    "latency": 0,
+                    "statusCode": 200,
+                    "label": "形式不一致: Dateの数式が日付以外を返す",
+                    "headers": [],
+                    "bodyType": "FILE",
+                    "filePath": "responses/query-data-source-date-not-date.json",
+                    "databucketID": "",
+                    "sendFileAsBody": false,
+                    "rules": [
+                        {
+                            "target": "params",
+                            "modifier": "data_source_id",
+                            "value": "ffffffff-0000-4000-8000-000000000002",
+                            "invert": false,
+                            "operator": "equals"
+                        }
+                    ],
+                    "rulesOperator": "OR",
+                    "disableTemplating": true,
+                    "fallbackTo404": false,
+                    "default": false,
+                    "crudKey": "id",
+                    "callbacks": []
                 }
             ],
             "responseMode": null,
