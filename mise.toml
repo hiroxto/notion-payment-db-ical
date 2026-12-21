@@ -1,2 +1,10 @@
 [settings]
 idiomatic_version_file_enable_tools = ["node", "npm"]
+
+[tasks."mock:notion"]
+description = "Notion APIのモックサーバー（Mockoon）を127.0.0.1:3001で起動する"
+run = "npm run mock:notion"
+
+[tasks.test]
+description = "テストを実行する。先にmock:notionタスクでモックサーバーを起動しておく"
+run = "npm test"

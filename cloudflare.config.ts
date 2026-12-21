@@ -16,6 +16,8 @@ export default defineConfig({
       // cf deployはCloudflareに設定済みの値を引き継ぐため、Cloudflareに未設定のシークレットがあるとデプロイに失敗する
       NOTION_AUTH: bindings.secret(),
       AUTH_KEY: bindings.secret(),
+      // テストではMockoonのURLに差し替える
+      NOTION_BASE_URL: bindings.text("https://api.notion.com"),
     },
     observability: {
       enabled: true,

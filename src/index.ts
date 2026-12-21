@@ -57,6 +57,7 @@ const paymentDbScheme = z.object({
 app.get("/:data_source_id/ical", authMiddleware, async c => {
   const notion = new Client({
     auth: c.env.NOTION_AUTH,
+    baseUrl: c.env.NOTION_BASE_URL,
     notionVersion: "2025-09-03",
     fetch: (url, options) => fetch(url, options),
   });

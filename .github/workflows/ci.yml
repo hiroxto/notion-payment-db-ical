@@ -19,3 +19,9 @@ jobs:
       - run: npm ci
 
       - run: npm run check
+
+      - run: |
+          mise run mock:notion &
+          # モックサーバーが接続を受け付けるまで待つ。未定義のパスへの404応答で起動したと判断する
+          curl --silent --output /dev/null --retry 30 --retry-delay 1 --retry-connrefused http://127.0.0.1:3001/
+          mise run test
