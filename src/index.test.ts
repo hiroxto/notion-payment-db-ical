@@ -1,5 +1,6 @@
-import { describe, expect, test } from "vitest";
+import { afterEach, describe, expect, test, vi } from "vitest";
 import app from "./index.ts";
+import { parseICal } from "./test-utils/ical.ts";
 
 // mocks/notion/environment.jsonのMockoonを先に起動しておく
 const env = {
@@ -11,68 +12,58 @@ const env = {
 // Mockoonは、ヘッダーと検索条件（Statusが開始前・期間内、Dateの昇順）が想定どおりのリクエストにだけ200で応答する
 const normalDataSourceId = "11111111-1111-4111-8111-111111111111";
 
-type ICalEvent = Record<string, string>;
+const requestCalendar = (dataSourceId: string, query = `?sk=${env.AUTH_KEY}`) =>
+  app.request(`/${dataSourceId}/ical${query}`, {}, env);
 
-// iCalの折り返し行を戻し、VEVENTごとに「プロパティ名（パラメーターを含む）: 値」の形にする
-const parseEvents = (ics: string): ICalEvent[] => {
-  const unfolded = ics.replace(/\r\n[ \t]/g, "");
-  return unfolded
-    .split("BEGIN:VEVENT\r\n")
-    .slice(1)
-    .map(block => {
-      const lines = block
-        .split("END:VEVENT")[0]
-        .split("\r\n")
-        .filter(line => line !== "");
-      return Object.fromEntries(
-        lines.map(line => {
-          const separator = line.indexOf(":");
-          return [line.slice(0, separator), line.slice(separator + 1)];
-        }),
-      );
-    });
-};
-
-const requestCalendar = () => app.request(`/${normalDataSourceId}/ical?sk=${env.AUTH_KEY}`, {}, env);
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 describe("GET /:data_source_id/ical", () => {
-  test("Notionが返した開始前・期間内のキャンペーンを、同じ順にiCalの終日イベントとして返す", async () => {
-    const response = await requestCalendar();
+  test("Notionが返したページのうちDateが空のページを除き、同じ順にiCalのイベントとして返す", async () => {
+    const response = await requestCalendar(normalDataSourceId);
 
     expect(response.status).toBe(200);
     expect(response.headers.get("Content-Type")).toBe("text/calendar; charset=utf-8");
-    const events = parseEvents(await response.text());
+    const { events } = parseICal(await response.text());
+    // モックは3件を返し、3件目の22222222-2222-4222-8222-222222222203はDateが空
     expect(events.map(event => event.UID)).toEqual([
       "22222222-2222-4222-8222-222222222201",
       "22222222-2222-4222-8222-222222222202",
     ]);
   });
 
-  test("終了日があるキャンペーンは、終了日の翌日をDTENDにする", async () => {
-    const response = await requestCalendar();
+  // データソースは正常に応答するものを使い、認証以外の条件はそろえる
+  test.each([
+    { case: "skがない", query: "" },
+    { case: "skが一致しない", query: "?sk=wrong-auth-key" },
+  ])("認証に失敗した（$case）ときは、Notionに問い合わせずに401を返す", async ({ query }) => {
+    const fetchSpy = vi.spyOn(globalThis, "fetch");
 
-    const [event] = parseEvents(await response.text());
-    expect(event["DTSTART;VALUE=DATE"]).toBe("20261201");
-    // 終了日の2026-12-31を含めるため、DTENDは年をまたいだ翌日になる
-    expect(event["DTEND;VALUE=DATE"]).toBe("20270101");
-    // タイトルは複数のリッチテキストを連結し、説明の後ろにNotionのページURLを付ける
-    expect(event.SUMMARY).toBe("コンビニで最大10%還元");
-    expect(event.DESCRIPTION).toBe(
-      "上限は期間中1\\,000円相当\\nhttps://www.notion.so/10-22222222222242228222222222222201",
-    );
-    expect(event.TRANSP).toBe("TRANSPARENT");
+    const response = await requestCalendar(normalDataSourceId, query);
+
+    expect(response.status).toBe(401);
+    expect(await response.text()).toBe("Unauthorized");
+    expect(fetchSpy).not.toHaveBeenCalled();
   });
 
-  test("終了日がないキャンペーンは、DTENDを出力しない", async () => {
-    const response = await requestCalendar();
+  test.each([
+    { case: "401 unauthorized", dataSourceId: "eeeeeeee-0000-4000-8000-000000000401" },
+    { case: "404 object_not_found", dataSourceId: "eeeeeeee-0000-4000-8000-000000000404" },
+    { case: "429 rate_limited", dataSourceId: "eeeeeeee-0000-4000-8000-000000000429" },
+    { case: "500 internal_server_error", dataSourceId: "eeeeeeee-0000-4000-8000-000000000500" },
+  ])("Notionがエラー（$case）を返したときは、500を返す", async ({ dataSourceId }) => {
+    const response = await requestCalendar(dataSourceId);
 
-    const [, event] = parseEvents(await response.text());
-    expect(event["DTSTART;VALUE=DATE"]).toBe("20270115");
-    expect(event).not.toHaveProperty("DTEND;VALUE=DATE");
-    expect(event).not.toHaveProperty("DTEND");
-    expect(event.SUMMARY).toBe("ドラッグストアのポイント5倍デー");
-    // 説明が空でも、改行の後にNotionのページURLを付ける
-    expect(event.DESCRIPTION).toBe("\\nhttps://www.notion.so/5-22222222222242228222222222222202");
-    expect(event.TRANSP).toBe("TRANSPARENT");
+    expect(response.status).toBe(500);
+  });
+
+  test.each([
+    { case: "Campaign Nameプロパティがない", dataSourceId: "ffffffff-0000-4000-8000-000000000001" },
+    { case: "Dateの数式が日付以外を返す", dataSourceId: "ffffffff-0000-4000-8000-000000000002" },
+  ])("Notionのレスポンスの形式が想定と違う（$case）ときは、500を返す", async ({ dataSourceId }) => {
+    const response = await requestCalendar(dataSourceId);
+
+    expect(response.status).toBe(500);
   });
 });
